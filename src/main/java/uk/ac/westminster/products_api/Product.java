@@ -4,14 +4,17 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
 // Tells Jackson which subclass to build from POST JSON by looking at the fields:
-// "downloadUrl" -> DigitalProduct, "weightKg" -> PhysicalProduct, "items" -> BundleProduct, otherwise a plain Product.
-@JsonTypeInfo(use = JsonTypeInfo.Id.DEDUCTION, defaultImpl = Product.class)
+// "downloadUrl" -> DigitalProduct, "weightKg" -> PhysicalProduct, "items" -> BundleProduct.
+// Tutorial 5: defaultImpl = Product.class was removed, because Product is now abstract and cannot be built.
+@JsonTypeInfo(use = JsonTypeInfo.Id.DEDUCTION)
 @JsonSubTypes({
         @JsonSubTypes.Type(DigitalProduct.class),
         @JsonSubTypes.Type(PhysicalProduct.class),
         @JsonSubTypes.Type(BundleProduct.class)
 })
-public class Product {
+// Tutorial 5: abstract, so nobody can create a meaningless "plain product" with new Product(...).
+// Constructors stay, because the subclasses still call them through super(...).
+public abstract class Product {
 
     private Long id;
     private String name;
@@ -24,6 +27,10 @@ public class Product {
         this.name = name;
         this.price = price;
     }
+
+    // No body. Product cannot answer this question,
+    // so every concrete subclass MUST answer it.
+    public abstract String getSummary();
 
     public Long getId() { return id; }
 

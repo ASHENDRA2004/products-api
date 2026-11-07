@@ -23,13 +23,20 @@ public class ProductController {
         return productService.getAllProducts();
     }
 
+    // Literal path, so it does not clash with /products/{id}
+    @GetMapping("/products/summaries")
+    public List<String> getSummaries() {
+        return productService.getAllSummaries();
+    }
+
     @GetMapping("/products/{id}")
     public Product getProductById(@PathVariable Long id) {
         return productService.getProductById(id).orElse(null);
     }
 
+    // Temporary fix (Tutorial 5): Product is abstract, so Jackson cannot build one. Proper fix in Lectures 6-7.
     @PostMapping("/products")
-    public Product addProduct(@RequestBody Product product) {
+    public Product addProduct(@RequestBody DigitalProduct product) {
         return productService.addProduct(product);
     }
 

@@ -26,6 +26,18 @@ public class BundleProduct extends Product {
         return items;
     }
 
+    // Tutorial 5 stretch: a third subclass. getAllSummaries() needed ZERO changes to show this,
+    // because the loop only calls p.getSummary() and the object itself picks the right version.
+    //
+    // Should BundleProduct implement Discountable? My answer: not yet.
+    // If it did, we must decide: discount the bundle price, or discount each item inside it?
+    // Items may have different rules (physical is capped at 20%), so a discount on the bundle
+    // price could break the shipping rule. Until that business rule is decided, it stays out.
+    @Override
+    public String getSummary() {
+        return "Bundle: " + getName() + " | Contains " + items.size() + " items";
+    }
+
     public int getItemCount() {
         return items.size();
     }

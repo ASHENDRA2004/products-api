@@ -33,6 +33,16 @@ public class ProductService {
         return products;
     }
 
+    // Tutorial 5: one method call, different answer per object. No instanceof, no casts.
+    // A new subclass needs zero changes here.
+    public List<String> getAllSummaries() {
+        List<String> summaries = new ArrayList<>();
+        for (Product p : products) {
+            summaries.add(p.getSummary());
+        }
+        return summaries;
+    }
+
     public Optional<Product> getProductById(Long id) {
         return products.stream()
                 .filter(p -> p.getId().equals(id))   // .equals, never == on Long

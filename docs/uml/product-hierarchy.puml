@@ -4,12 +4,14 @@
 skinparam classAttributeIconSize 0
 scale 2
 
-class Product {
+' Tutorial 5: Product is abstract (name renders in italics)
+abstract class Product {
   - id : Long
   - name : String
   - price : double
   + Product()
   + Product(id : Long, name : String, price : double)
+  + {abstract} getSummary() : String
   + getId() : Long
   + getName() : String
   + getPrice() : double
@@ -18,11 +20,20 @@ class Product {
   + setPrice(price : double) : void
 }
 
+interface Discountable {
+  + applyDiscount(rate : double) : void
+  + getDiscountedPrice() : double
+}
+
 class DigitalProduct {
   - downloadUrl : String
   - fileSizeMB : double
+  - discountedPrice : double
   + DigitalProduct()
   + DigitalProduct(id : Long, name : String, price : double, downloadUrl : String, fileSizeMB : double)
+  + getSummary() : String
+  + applyDiscount(rate : double) : void
+  + getDiscountedPrice() : double
   + getDownloadUrl() : String
   + getFileSizeMB() : double
 }
@@ -30,8 +41,12 @@ class DigitalProduct {
 class PhysicalProduct {
   - weightKg : double
   - dimensions : String
+  - discountedPrice : double
   + PhysicalProduct()
   + PhysicalProduct(id : Long, name : String, price : double, weightKg : double, dimensions : String)
+  + getSummary() : String
+  + applyDiscount(rate : double) : void
+  + getDiscountedPrice() : double
   + getWeightKg() : double
   + getDimensions() : String
 }
@@ -40,15 +55,19 @@ class BundleProduct {
   - items : List<Product>
   + BundleProduct()
   + BundleProduct(id : Long, name : String, price : double, items : List<Product>)
+  + getSummary() : String
   + getItems() : List<Product>
   + getItemCount() : int
 }
 
-' <|-- is the inheritance arrow. The PARENT goes on the left,
-' so the hollow triangle touches Product.
+' <|-- generalisation (extends): SOLID line, triangle at the parent
 Product <|-- DigitalProduct
 Product <|-- PhysicalProduct
 Product <|-- BundleProduct
+
+' <|.. realisation (implements): DASHED line, triangle at the interface
+Discountable <|.. DigitalProduct
+Discountable <|.. PhysicalProduct
 
 ' Stretch: a bundle also HAS-A list of products (composition / aggregation)
 BundleProduct o-- "0..*" Product : items
