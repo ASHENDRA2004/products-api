@@ -31,7 +31,7 @@ public class ProductController {
 
     @GetMapping("/products/{id}")
     public Product getProductById(@PathVariable Long id) {
-        return productService.getProductById(id).orElse(null);
+        return productService.getProductById(id);
     }
 
     // Temporary fix (Tutorial 5): Product is abstract, so Jackson cannot build one. Proper fix in Lectures 6-7.

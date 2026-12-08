@@ -4,7 +4,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class ProductService {
@@ -43,10 +42,12 @@ public class ProductService {
         return summaries;
     }
 
-    public Optional<Product> getProductById(Long id) {
+    // Missing id is a 404, not a null: the service throws, GlobalExceptionHandler answers.
+    public Product getProductById(Long id) {
         return products.stream()
                 .filter(p -> p.getId().equals(id))   // .equals, never == on Long
-                .findFirst();
+                .findFirst()
+                .orElseThrow(() -> new ProductNotFoundException(id));
     }
 
     public Product addProduct(Product product) {
