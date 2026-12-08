@@ -4,45 +4,68 @@
 skinparam classAttributeIconSize 0
 scale 2
 
-class Product {
+' Tutorial 7: controller -> service -> repository layers.
+' The full Product hierarchy (Digital/Physical/Bundle, Discountable) is in product-hierarchy.puml.
+
+abstract class Product {
   - id : Long
   - name : String
   - price : double
-  + Product()
-  + Product(id : Long, name : String, price : double)
+  + {abstract} getSummary() : String
   + getId() : Long
-  + getName() : String
-  + getPrice() : double
   + setId(id : Long) : void
-  + setName(name : String) : void
-  + setPrice(price : double) : void
+}
+
+class ProductController {
+  - productService : ProductService
+  + ProductController(productService : ProductService)
+  + getAllProducts() : List<Product>
+  + getSummaries() : List<String>
+  + getProductById(id : Long) : Product
+  + addProduct(product : DigitalProduct) : Product
+  + deleteProduct(id : Long) : void
+  + search(name : String) : List<Product>
+  + cheaperThan(price : double) : List<Product>
 }
 
 class ProductService {
-  - products : List<Product>
-  - nextId : Long
+  - repository : ProductRepository
+  + ProductService(repository : ProductRepository)
   + getAllProducts() : List<Product>
-  + getProductById(id : Long) : Optional<Product>
+  + getAllSummaries() : List<String>
+  + getProductById(id : Long) : Product
   + addProduct(product : Product) : Product
   + deleteProduct(id : Long) : void
   + findByName(name : String) : List<Product>
   + findCheaperThan(price : double) : List<Product>
 }
 
-class ProductController {
-  - productService : ProductService
-  + getAllProducts() : List<Product>
-  + getProductById(id : Long) : Product
-  + addProduct(product : Product) : Product
-  + deleteProduct(id : Long) : void
-  + search(name : String) : List<Product>
-  + cheaperThan(price : double) : List<Product>
+interface ProductRepository {
+  + findAll() : List<Product>
+  + findById(id : Long) : Optional<Product>
+  + save(product : Product) : Product
+  + delete(id : Long) : void
 }
 
-' ..> is a dependency: DASHED line, open arrow
-ProductController ..> ProductService
+class InMemoryProductRepository {
+  - store : Map<Long, Product>
+  - nextId : Long
+  + InMemoryProductRepository()
+  + findAll() : List<Product>
+  + findById(id : Long) : Optional<Product>
+  + save(product : Product) : Product
+  + delete(id : Long) : void
+}
 
-' --> is an association: SOLID line
-ProductService --> Product
+' <|.. realisation (implements): DASHED line, hollow triangle at the interface
+ProductRepository <|.. InMemoryProductRepository
+
+' ..> dependency (uses): DOTTED line, open arrowhead
+ProductController ..> ProductService
+' The service points at the INTERFACE, never at InMemoryProductRepository
+ProductService ..> ProductRepository
+
+' The storage contract is about Products
+ProductRepository ..> Product
 
 @enduml

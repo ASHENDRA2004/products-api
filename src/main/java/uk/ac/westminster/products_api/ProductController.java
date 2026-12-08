@@ -2,7 +2,6 @@ package uk.ac.westminster.products_api;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -14,9 +13,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class ProductController {
 
-    // Spring creates the ProductService and hands it over.
-    @Autowired
-    private ProductService productService;
+    // Tutorial 7: constructor injection. The field is final, so it can never be null or reassigned,
+    // and the constructor signature lists everything this class needs.
+    private final ProductService productService;
+
+    // One constructor, so Spring uses it automatically - no annotation needed on it (Spring 4.3+).
+    public ProductController(ProductService productService) {
+        this.productService = productService;
+    }
 
     @GetMapping("/products")
     public List<Product> getAllProducts() {
