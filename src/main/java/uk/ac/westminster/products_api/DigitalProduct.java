@@ -28,7 +28,11 @@ public class DigitalProduct extends Product implements Discountable {
 
     @Override
     public void applyDiscount(double rate) {
-        // Nothing is shipped, so the full rate applies.
+        // Tutorial 8: the Discountable rule (0 to 20%), found missing by the boundary tests.
+        // Checked BEFORE changing anything, so a rejected discount leaves the price untouched.
+        if (rate < 0 || rate > 0.20) {
+            throw new IllegalArgumentException("Discount must be between 0 and 20%");
+        }
         this.discountedPrice = getPrice() * (1 - rate);
     }
 
